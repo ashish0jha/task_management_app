@@ -1,0 +1,10 @@
+from fastapi import APIRouter, Depends
+from src.tasks import controllers
+from src.tasks.dtos import Tasks
+from src.utils.db import get_db
+
+task_routes = APIRouter(prefix="/tasks")
+
+@task_routes.post("/create_task")
+def create_user_task(tasks:Tasks, db= Depends(get_db)):
+    return controllers.create_task(tasks,db)
