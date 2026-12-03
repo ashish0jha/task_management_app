@@ -12,3 +12,7 @@ def create_user_task(tasks:Tasks, db= Depends(get_db)):
 @task_routes.get("/get_all_tasks")
 def get_all_tasks_from_db(db = Depends(get_db)):
     return controllers.get_all_tasks(db)
+
+@task_routes.get("/get_by_id/{task_id}")
+def get_task_by_id(task_id:int,db = Depends(get_db)):
+    return controllers.get_specific_task(task_id, db)
