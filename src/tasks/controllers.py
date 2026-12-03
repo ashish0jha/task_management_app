@@ -11,3 +11,8 @@ def create_task(task:Tasks, db:Session) :
     db.commit()
 
     return {"message":"Tasks created successfully","which":task}
+
+def get_all_tasks(db:Session):
+    tasks = db.query(Task_model).all()
+
+    return {"message":"All tasks fetched", "tasks":tasks}
