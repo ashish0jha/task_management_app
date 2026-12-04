@@ -12,12 +12,12 @@ def create_task(task:Tasks, db:Session) :
     db.commit()
     db.refresh(new_task)
 
-    return {"message":"Tasks created successfully","which":new_task}
+    return new_task
 
 def get_all_tasks(db:Session):
     tasks = db.query(Task_model).all()
 
-    return {"message":"All tasks fetched", "tasks":tasks}
+    return tasks
 
 def get_specific_task(task_id:int, db:Session):
     one_task = db.query(Task_model).get(task_id)
@@ -25,7 +25,7 @@ def get_specific_task(task_id:int, db:Session):
     if not one_task:
         raise HTTPException(404, detail="This particular id not exist")
 
-    return {"message":"Found the id", "task":one_task}
+    return one_task
 
 def update_task(task_id:int, data:update_task_schema, db:Session):
     one_task = db.query(Task_model).get(task_id)
@@ -40,7 +40,7 @@ def update_task(task_id:int, data:update_task_schema, db:Session):
     db.commit()
     db.refresh(one_task)
     
-    return {"Updated":one_task}
+    return one_task
 
 def delete_task_controller(task_id: int, db: Session):
     one_task = db.query(Task_model).get(task_id)
@@ -50,4 +50,4 @@ def delete_task_controller(task_id: int, db: Session):
     db.delete(one_task)
     db.commit()
 
-    return "deleted Successfully"
+    return None
