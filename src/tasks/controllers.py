@@ -10,8 +10,9 @@ def create_task(task:Tasks, db:Session) :
 
     db.add(new_task)
     db.commit()
+    db.refresh(new_task)
 
-    return {"message":"Tasks created successfully","which":task}
+    return {"message":"Tasks created successfully","which":new_task}
 
 def get_all_tasks(db:Session):
     tasks = db.query(Task_model).all()
@@ -40,3 +41,13 @@ def update_task(task_id:int, data:update_task_schema, db:Session):
     db.refresh(one_task)
     
     return {"Updated":one_task}
+
+def delete_task_controller(task_id: int, db: Session):
+    one_task = db.query(Task_model).get(task_id)
+    if not one_task:
+        raise HTTPException(404, "Task is not found")
+
+    db.delete(one_task)
+    db.commit()
+
+    return "deleted Successfully"
