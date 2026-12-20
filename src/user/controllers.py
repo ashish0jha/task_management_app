@@ -1,4 +1,4 @@
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 from sqlalchemy.orm import Session
 from src.user.dtos import UserSchema, LoginSchema
 from src.user.models import Usermodel
@@ -6,6 +6,7 @@ from pwdlib import PasswordHash
 from src.utils.settings import settings
 from datetime import datetime, timedelta
 import jwt
+from jwt import InvalidTokenError
 
 password_hash = PasswordHash.recommended()
 
@@ -51,9 +52,31 @@ def login_user(data:LoginSchema, db: Session):
 
     exp_time = datetime.now() + timedelta(minutes=settings.EXPIRY_TIME)
 
-    token = jwt.encode({"_id":user.id, "exp":exp_time}, settings.SECRET_KEY, settings.ALGORITHM)
+    token = jwt.encode({"_id":user.id, "exp":exp_time.timestamp()}, settings.SECRET_KEY, settings.ALGORITHM)
 
     return {"token":token}
 
+def is_authenticated(request:Request, db:Session):
+    try: 
+        token = request.headers.get("token")
+
+        if not token:
+            raise HTTPException(401, detail="User is not logged in")
+        
+        token = token.split(" ")[-1]
+
+        data = jwt.decode(token, settings.SECRET_KEY, settings.ALGORITHM)
+
+        if not data:
+            raise HTTPException(401, detail="Invalid Token")
+
+        user = db.query(Usermodel).filter(Usermodel.id == data.get("_id")).first()
+        if not user:
+            raise HTTPException(401, detail="User Not found")
+
+        return user
+
+    except InvalidTokenError:
+        raise HTTPException(401, detail="User is not logged in")
 
      
