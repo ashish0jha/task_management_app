@@ -2,11 +2,15 @@ from src.tasks.dtos import Tasks, update_task_schema
 from sqlalchemy.orm import Session
 from src.tasks.models import Task_model
 from fastapi import HTTPException
+from src.user.models import Usermodel
 
-def create_task(task:Tasks, db:Session) :
-
+def create_task(task:Tasks, db:Session, user: Usermodel) :
     data = task.model_dump()
-    new_task = Task_model(**data)
+    new_task = Task_model(title = data["title"],
+                          description = data["description"],
+                          is_completed = data["is_completed"],
+                          user_id = user.id
+                          )
 
     db.add(new_task)
     db.commit()
