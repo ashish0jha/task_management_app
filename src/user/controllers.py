@@ -78,5 +78,3 @@ def is_authenticated(request:Request, db:Session):
 
     except InvalidTokenError:
         raise HTTPException(401, detail="User is not logged in")
-
-     
