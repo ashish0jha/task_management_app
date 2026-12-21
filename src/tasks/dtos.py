@@ -6,7 +6,6 @@ class Tasks(BaseModel):
     title: str
     description: str
     is_completed: bool = False
-    user_id: int | None = 0
 
 class update_task_schema(BaseModel):
 

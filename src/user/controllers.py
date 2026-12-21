@@ -1,4 +1,4 @@
-from fastapi import HTTPException, Request
+from fastapi import HTTPException, Request, Response, Cookie
 from sqlalchemy.orm import Session
 from src.user.dtos import UserSchema, LoginSchema
 from src.user.models import Usermodel
@@ -42,7 +42,7 @@ def register(data:UserSchema,db: Session):
 
     return new_user
 
-def login_user(data:LoginSchema, db: Session):
+def login_user(data:LoginSchema, db: Session, response:Response):
     user = db.query(Usermodel).filter(Usermodel.username == data.username).first()
     if not user:
         raise HTTPException(404, detail="User does not exist")
@@ -54,11 +54,15 @@ def login_user(data:LoginSchema, db: Session):
 
     token = jwt.encode({"_id":user.id, "exp":exp_time.timestamp()}, settings.SECRET_KEY, settings.ALGORITHM)
 
+    token = "jwt " + token
+
+    response.set_cookie(key="token",value=token,httponly=True, secure=False, samesite="lax", max_age=1800)
+
     return {"token":token}
 
 def is_authenticated(request:Request, db:Session):
     try: 
-        token = request.headers.get("token")
+        token = request.cookies.get("token")
 
         if not token:
             raise HTTPException(401, detail="User is not logged in")

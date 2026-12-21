@@ -8,7 +8,7 @@ import jwt
 
 def is_authenticated(request:Request, db:Session = Depends(get_db)):
     try: 
-        token = request.headers.get("token")
+        token = request.cookies.get("token")
 
         if not token:
             raise HTTPException(401, detail="User is not logged in")

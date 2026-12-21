@@ -18,8 +18,8 @@ def create_task(task:Tasks, db:Session, user: Usermodel) :
 
     return new_task
 
-def get_all_tasks(db:Session):
-    tasks = db.query(Task_model).all()
+def get_all_tasks(db:Session, user:Usermodel):
+    tasks = db.query(Task_model).filter(Task_model.user_id == user.id)
 
     return tasks
 
@@ -31,11 +31,14 @@ def get_specific_task(task_id:int, db:Session):
 
     return one_task
 
-def update_task(task_id:int, data:update_task_schema, db:Session):
+def update_task(task_id:int, data:update_task_schema, db:Session, user: Usermodel):
     one_task = db.query(Task_model).get(task_id)
     if not one_task:
         raise HTTPException(404, detail="Task not found")
 
+    if not one_task.user_id == user.id :
+        raise HTTPException(401, detail="Unauthorized for this tasks")
+    
     new_task = data.model_dump(exclude_unset=True)
 
     for key,value in new_task.items():
@@ -46,10 +49,13 @@ def update_task(task_id:int, data:update_task_schema, db:Session):
     
     return one_task
 
-def delete_task_controller(task_id: int, db: Session):
+def delete_task_controller(task_id: int, db: Session, user: Usermodel):
     one_task = db.query(Task_model).get(task_id)
     if not one_task:
         raise HTTPException(404, "Task is not found")
+
+    if not one_task.user_id == user.id :
+            raise HTTPException(401, detail="Unauthorized for this tasks")
 
     db.delete(one_task)
     db.commit()
