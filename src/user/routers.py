@@ -7,8 +7,8 @@ from src.user import controllers
 user_routes = APIRouter(prefix='/user')
 
 @user_routes.post("/register",response_model=UserResponseSchema, status_code=status.HTTP_201_CREATED)
-def user_register(data:UserSchema, db:Session = Depends(get_db)):
-    return controllers.register(data, db)
+async def user_register(data:UserSchema, db:Session = Depends(get_db)):
+    return await controllers.register(data, db)
 
 @user_routes.post("/login", status_code=status.HTTP_200_OK)
 def login_user(data: LoginSchema,response:Response, db:Session = Depends(get_db)):

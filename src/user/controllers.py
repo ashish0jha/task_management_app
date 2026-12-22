@@ -7,6 +7,7 @@ from src.utils.settings import settings
 from datetime import datetime, timedelta
 import jwt
 from jwt import InvalidTokenError
+from src.utils.mail import send_email
 
 password_hash = PasswordHash.recommended()
 
@@ -16,7 +17,7 @@ def get_hashed_password(password:str):
 def verify_password(plain_password, hashed_password):
     return password_hash.verify(plain_password, hashed_password)
 
-def register(data:UserSchema,db: Session):
+async def register(data:UserSchema,db: Session):
     is_username = db.query(Usermodel).filter(Usermodel.username == data.username).first()
 
     if is_username:
@@ -39,6 +40,11 @@ def register(data:UserSchema,db: Session):
     db.add(new_user)
     db.commit()
     db.refresh(new_user)
+
+    #sending registration mail
+    emails = [new_user.email]
+    res = await send_email(emails)
+    print(res)
 
     return new_user
 

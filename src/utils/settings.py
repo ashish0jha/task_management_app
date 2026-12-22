@@ -7,5 +7,7 @@ class Settings(BaseSettings):
     SECRET_KEY: str
     ALGORITHM: str
     EXPIRY_TIME: int
+    GMAIL: str
+    MAIL_APP_PASSWORD: str
 
 settings = Settings()
