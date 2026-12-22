@@ -1,4 +1,4 @@
-from fastapi import HTTPException, Request, Response, Cookie
+from fastapi import HTTPException, Request, Response, Cookie, BackgroundTasks
 from sqlalchemy.orm import Session
 from src.user.dtos import UserSchema, LoginSchema
 from src.user.models import Usermodel
@@ -17,7 +17,7 @@ def get_hashed_password(password:str):
 def verify_password(plain_password, hashed_password):
     return password_hash.verify(plain_password, hashed_password)
 
-async def register(data:UserSchema,db: Session):
+async def register(data:UserSchema, bg_task:BackgroundTasks,db: Session):
     is_username = db.query(Usermodel).filter(Usermodel.username == data.username).first()
 
     if is_username:
@@ -42,9 +42,7 @@ async def register(data:UserSchema,db: Session):
     db.refresh(new_user)
 
     #sending registration mail
-    emails = [new_user.email]
-    res = await send_email(emails)
-    print(res)
+    bg_task.add_task(send_email, [new_user.email])
 
     return new_user
 

@@ -30,4 +30,4 @@ async def send_email(emails: List[EmailSchema]) :
 
     fm = FastMail(conf)
     await fm.send_message(message)
-    return "Email sent SuccessFully"
+    print("Email sent SuccessFully")
